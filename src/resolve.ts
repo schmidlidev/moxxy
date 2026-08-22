@@ -11,7 +11,7 @@ import { join } from 'path';
  * Build a sorted, deterministic query string from Express's parsed query object.
  * Sorting ensures that `?a=1&b=2` and `?b=2&a=1` resolve to the same file.
  */
-function buildSortedQuery(query: Request['query']): string {
+export function buildSortedQuery(query: Request['query']): string {
   const keys = Object.keys(query).sort();
   if (keys.length === 0) return '';
 
