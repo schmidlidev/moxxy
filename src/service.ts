@@ -15,10 +15,10 @@ function initializeApp(name: string, servicePath: string, config: ServiceConfig)
   const app = express();
 
   const routesDirectory = join(servicePath, 'routes/');
-  app.use('*', fileResolver(routesDirectory));
+  app.use(fileResolver(routesDirectory));
 
   if (proxy) {
-    app.use('*', proxyResolver(proxy.host));
+    app.use(proxyResolver(proxy.host));
   }
 
   app.listen(port);
