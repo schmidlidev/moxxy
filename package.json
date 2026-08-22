@@ -9,10 +9,15 @@
   "bin": {
     "moxxy": "dist/cli.js"
   },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "start": "nodemon dist/cli.js",
     "dev": "concurrently \"tsc -w\" \"nodemon -w dist/ dist/cli.js\"",
-    "build": "tsc"
+    "build": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "author": "schmidlidev",
   "license": "ISC",
@@ -20,23 +25,24 @@
     "dist/"
   ],
   "dependencies": {
-    "express": "^4.17.1",
-    "fs-extra": "^10.0.0",
-    "http-proxy-middleware": "^2.0.1",
-    "yargs": "^17.3.0"
+    "express": "^5.2.1",
+    "fs-extra": "^11.4.0",
+    "http-proxy-middleware": "^3.0.7",
+    "yargs": "^17.7.2"
   },
   "devDependencies": {
-    "@types/express": "^4.17.13",
-    "@types/fs-extra": "^9.0.13",
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^22.20.1",
     "@types/nodemon": "^1.19.1",
-    "@types/yargs": "^17.0.7",
-    "@typescript-eslint/eslint-plugin": "^5.5.0",
-    "@typescript-eslint/parser": "^5.5.0",
-    "concurrently": "^6.4.0",
-    "eslint": "^8.4.0",
-    "eslint-config-prettier": "^8.3.0",
-    "nodemon": "^2.0.15",
-    "prettier": "^2.5.1",
-    "typescript": "^4.5.2"
+    "@types/yargs": "^17.0.35",
+    "concurrently": "^10.0.5",
+    "eslint": "^10.9.0",
+    "eslint-config-prettier": "^10.1.8",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.67.0"
   }
 }
