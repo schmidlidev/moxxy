@@ -11,8 +11,11 @@ jobs:
         with:
           node-version: 22.x
           registry-url: https://registry.npmjs.org/
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - run: npm ci
       - run: npm run build
+      # setup-node writes `_authToken=${NODE_AUTH_TOKEN}` into .npmrc, and npm
+      # expands it when it runs - so the token has to be on this step, not on
+      # setup-node.
       - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
