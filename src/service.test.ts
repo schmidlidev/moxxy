@@ -4,7 +4,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import request from 'supertest';
 import express from 'express';
-import { fileResolver } from './resolve';
+import { fileResolver, notFoundResolver } from './resolve';
 
 /**
  * Service-level tests that exercise the config loading and the full
@@ -151,5 +151,58 @@ describe('service integration', () => {
 
     expect(resA.body).toEqual({ service: 'A' });
     expect(resB.body).toEqual({ service: 'B' });
+  });
+});
+
+describe('mock-only services', () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'moxxy-mockonly-'));
+  });
+
+  afterEach(async () => {
+    await remove(tmpDir);
+  });
+
+  /**
+   * Mirrors the `proxy: false` branch of `initializeApp`, without binding a
+   * port.
+   */
+  function buildMockOnlyApp(routesDirectory: string) {
+    const app = express();
+    app.use(fileResolver(routesDirectory));
+    app.use(notFoundResolver(routesDirectory));
+    return app;
+  }
+
+  it('loads a config that disables proxying', async () => {
+    await writeJson(join(tmpDir, 'config.json'), { port: '3000', proxy: false });
+
+    const config = await loadServiceConfig(tmpDir);
+
+    expect(config).toEqual({ port: '3000', proxy: false });
+  });
+
+  it('still serves matching mocks', async () => {
+    const routesDir = join(tmpDir, 'routes');
+    await mkdirp(routesDir);
+    await writeJson(join(routesDir, 'users.get.json'), [{ id: 1 }]);
+
+    const res = await request(buildMockOnlyApp(routesDir)).get('/users');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([{ id: 1 }]);
+  });
+
+  it('answers unmatched requests with JSON rather than Express HTML', async () => {
+    const routesDir = join(tmpDir, 'routes');
+    await mkdirp(routesDir);
+
+    const res = await request(buildMockOnlyApp(routesDir)).get('/users').query({ page: '2' });
+
+    expect(res.status).toBe(501);
+    expect(res.type).toBe('application/json');
+    expect(res.body.tried).toEqual(['users.get.page=2.json', 'users.get.json']);
   });
 });

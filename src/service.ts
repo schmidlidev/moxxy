@@ -1,13 +1,16 @@
 import express from 'express';
 import { readdir, readJSON } from 'fs-extra';
 import { join } from 'path';
-import { fileResolver, proxyResolver } from './resolve';
+import { fileResolver, notFoundResolver, proxyResolver } from './resolve';
 
 type ServiceConfig = {
   port: string;
-  proxy: {
-    host: string;
-  };
+  /** Omit or set to `false` to serve mocks only, never forwarding upstream. */
+  proxy?:
+    | {
+        host: string;
+      }
+    | false;
 };
 
 function initializeApp(name: string, servicePath: string, config: ServiceConfig) {
@@ -19,10 +22,12 @@ function initializeApp(name: string, servicePath: string, config: ServiceConfig)
 
   if (proxy) {
     app.use(proxyResolver(proxy.host));
+  } else {
+    app.use(notFoundResolver(routesDirectory));
   }
 
   app.listen(port);
-  console.log(`${name} listening on port ${port}`);
+  console.log(`${name} listening on port ${port}${proxy ? '' : ' (mocks only)'}`);
 }
 
 async function loadServiceConfig(servicePath: string): Promise<ServiceConfig> {
